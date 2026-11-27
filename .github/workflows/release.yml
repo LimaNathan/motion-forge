@@ -1,0 +1,138 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag SemVer para release (ex: v0.1.0 ou v0.1.0-beta.1). Se vazio, usa a ref atual se for uma tag.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Release Windows x64
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version metadata
+        id: meta
+        run: |
+          $inputTag = '${{ inputs.tag }}'
+          if ([string]::IsNullOrWhiteSpace($inputTag)) {
+            if ('${{ github.ref_type }}' -ne 'tag') {
+              throw "Erro: informe o input 'tag' (ex: v0.1.0) ao executar manualmente a partir de uma branch, ou dispare o workflow a partir de uma tag v*."
+            }
+            $tag = '${{ github.ref_name }}'
+          } else {
+            $tag = $inputTag.Trim()
+          }
+
+          if ($tag -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "Erro: tag inválida '$tag'. Use o formato SemVer com prefixo 'v' (ex: v0.1.0 ou v0.1.0-beta.1)."
+          }
+
+          $versionWithoutV = $tag -replace '^v', ''
+          $buildName = ($versionWithoutV -split '-', 2)[0]
+          $buildNumber = '${{ github.run_number }}'
+          $isPrerelease = if ($tag -match '-') { 'true' } else { 'false' }
+
+          Write-Host "Tag: $tag"
+          Write-Host "Build Name: $buildName"
+          Write-Host "Build Number: $buildNumber"
+          Write-Host "Prerelease: $isPrerelease"
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "build_name=$buildName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "build_number=$buildNumber" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "prerelease=$isPrerelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Windows release
+        run: |
+          $buildName = '${{ steps.meta.outputs.build_name }}'
+          $buildNumber = '${{ steps.meta.outputs.build_number }}'
+          flutter build windows --release --build-name="$buildName" --build-number="$buildNumber"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Package portable artifact and checksums
+        run: |
+          $tag = '${{ steps.meta.outputs.tag }}'
+          $bundleName = "motion-forge-$tag-windows-x64"
+          $stagingDir = Join-Path 'dist' $bundleName
+          $zipPath = Join-Path 'dist' "$bundleName.zip"
+          $checksumPath = Join-Path 'dist' 'SHA256SUMS.txt'
+          $releaseBuildDir = 'build/windows/x64/runner/Release'
+
+          if (-not (Test-Path $releaseBuildDir)) {
+            throw "Diretório de build não encontrado: $releaseBuildDir"
+          }
+
+          if (Test-Path 'dist') {
+            Remove-Item -Path 'dist' -Recurse -Force
+          }
+
+          New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
+
+          Copy-Item -Path (Join-Path $releaseBuildDir '*') -Destination $stagingDir -Recurse -Force
+          Copy-Item -Path 'README.md' -Destination $stagingDir -Force
+          Copy-Item -Path 'LICENSE' -Destination $stagingDir -Force
+
+          if (Test-Path 'skill') {
+            $skillDest = Join-Path $stagingDir 'skill'
+            New-Item -ItemType Directory -Path $skillDest -Force | Out-Null
+            Copy-Item -Path 'skill/SKILL.md' -Destination $skillDest -Force
+            if (Test-Path 'skill/scripts') {
+              Copy-Item -Path 'skill/scripts' -Destination $skillDest -Recurse -Force
+              Get-ChildItem -Path $skillDest -Directory -Recurse -Filter '__pycache__' | Remove-Item -Recurse -Force
+            }
+          }
+
+          Compress-Archive -Path $stagingDir -DestinationPath $zipPath -CompressionLevel Optimal -Force
+
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipFileName = Split-Path -Path $zipPath -Leaf
+          "$hash  $zipFileName" | Set-Content -Path $checksumPath -Encoding utf8NoBOM
+
+          Write-Host "Artefato gerado: $zipPath"
+          Write-Host "Checksum: $hash  $zipFileName"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Motion Forge ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            dist/motion-forge-${{ steps.meta.outputs.tag }}-windows-x64.zip
+            dist/SHA256SUMS.txt
