@@ -296,6 +296,20 @@ class _SceneInspectorPanelState extends State<SceneInspectorPanel> {
         return _buildStackCompareFields(data);
       case 'deploy':
         return _buildDeployFields(data);
+      case 'brand-anchor':
+        return _buildBrandAnchorFields(data);
+      case 'bento-hub':
+        return _buildBentoHubFields(data);
+      case 'app-flow':
+        return _buildAppFlowFields(data);
+      case 'saas-tour':
+        return _buildSaasTourFields(data);
+      case 'kinetic-cube':
+        return _buildKineticCubeFields(data);
+      case 'iso-edge':
+        return _buildIsoEdgeFields(data);
+      case 'halftone-reel':
+        return _buildHalftoneReelFields(data);
       case 'custom':
       default:
         return _buildCustomFields(data);
@@ -738,6 +752,617 @@ class _SceneInspectorPanelState extends State<SceneInspectorPanel> {
         },
       ),
     ];
+  }
+
+  Widget _strField(
+    Map<String, dynamic> data,
+    String key,
+    String label, {
+    String fallback = '',
+    bool mono = false,
+    int maxLines = 1,
+  }) {
+    return _LiveTextField(
+      fieldKey: Key('scene_field_$key'),
+      label: label,
+      value: (data[key] as String?) ?? fallback,
+      mono: mono,
+      maxLines: maxLines,
+      onChanged: (v) => _updateSceneData(key, v),
+    );
+  }
+
+  Widget _strListField(
+    Map<String, dynamic> data,
+    String key,
+    String label, {
+    List<String> fallback = const [],
+    int maxLines = 3,
+    bool mono = false,
+  }) {
+    final raw = data[key];
+    final items = raw is List
+        ? raw.map((e) => e.toString()).toList()
+        : fallback;
+    return _LiveTextField(
+      fieldKey: Key('scene_field_$key'),
+      label: label,
+      value: items.join('\n'),
+      mono: mono,
+      maxLines: maxLines,
+      onChanged: (v) {
+        final lines = v
+            .split('\n')
+            .map((line) => line.trim())
+            .where((line) => line.isNotEmpty)
+            .toList();
+        _updateSceneData(key, lines);
+      },
+    );
+  }
+
+  List<Widget> _spacedFields(List<Widget> fields) {
+    return [
+      for (var i = 0; i < fields.length; i++) ...[
+        if (i > 0) const SizedBox(height: 10),
+        fields[i],
+      ],
+    ];
+  }
+
+  List<Widget> _buildBrandAnchorFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: _strField(data, 'brand', 'Marca', fallback: 'coreAI'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'monogram',
+              'Monograma',
+              fallback: 'C',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      _strField(
+        data,
+        'tagline',
+        'Tagline',
+        fallback: 'design beyond imagination',
+      ),
+      _strField(
+        data,
+        'url',
+        'URL',
+        fallback: 'www.core.ai.io',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'headline',
+        'Headline',
+        fallback: 'Turn every\nsignal into\naction.',
+        maxLines: 3,
+      ),
+      _strListField(
+        data,
+        'steps',
+        'Passos do pipeline (1 por linha)',
+        fallback: const [
+          'choose_template',
+          'setup_scene',
+          'generate_3d_object...',
+        ],
+        mono: true,
+      ),
+      _strListField(
+        data,
+        'verbs',
+        'Verbos de ação (1 por linha)',
+        fallback: const ['Create', 'Animate', 'Run'],
+      ),
+      _strField(
+        data,
+        'cta',
+        'CTA final',
+        fallback: 'Start free ->',
+        mono: true,
+      ),
+    ]);
+  }
+
+  List<Widget> _buildBentoHubFields(Map<String, dynamic> data) {
+    const defaultFeed = [
+      {'title': 'Cloud Cluster', 'sub': 'Today, 09:42', 'value': r'-$59.99'},
+      {'title': 'Stripe Payout', 'sub': 'Today, 08:15', 'value': r'$187.50'},
+      {'title': 'API Credits', 'sub': 'Jun 28, 10:22', 'value': r'$24.00'},
+    ];
+    final rawFeed = data['feedItems'];
+    final feedItems = rawFeed is List && rawFeed.isNotEmpty
+        ? rawFeed
+            .whereType<Map>()
+            .map((m) => Map<String, dynamic>.from(m))
+            .toList()
+        : defaultFeed.map((m) => Map<String, dynamic>.from(m)).toList();
+
+    void updateFeedItem(int index, String key, String value) {
+      final updated =
+          feedItems.map((item) => Map<String, dynamic>.from(item)).toList();
+      if (index < 0 || index >= updated.length) return;
+      updated[index][key] = value;
+      _updateSceneData('feedItems', updated);
+    }
+
+    return [
+      ..._spacedFields([
+        _strField(data, 'brand', 'Marca', fallback: 'AURA PAY'),
+        _strField(
+          data,
+          'headline',
+          'Headline',
+          fallback: 'Modern Tools\nfor Modern\nFinance',
+          maxLines: 3,
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _strField(
+                data,
+                'kpiValue',
+                'KPI principal',
+                fallback: r'$2,463.48',
+                mono: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _strField(
+                data,
+                'kpiDelta',
+                'Delta do KPI',
+                fallback: '↗ 1.34% this month',
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _strField(
+                data,
+                'tooltipValue',
+                'Valor do tooltip',
+                fallback: r'$854.32',
+                mono: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _strField(
+                data,
+                'tooltipBadge',
+                'Badge do tooltip',
+                fallback: '↗ 1.32%',
+              ),
+            ),
+          ],
+        ),
+        _strField(
+          data,
+          'tooltipSub',
+          'Subtítulo do tooltip',
+          fallback: 'for April 2026',
+        ),
+        _strField(data, 'cta', 'CTA final', fallback: 'Learn More →', mono: true),
+      ]),
+      const SizedBox(height: 14),
+      const Text(
+        'Itens do Feed',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: MotionForgeColors.textSecondary,
+        ),
+      ),
+      const SizedBox(height: 8),
+      for (var i = 0; i < feedItems.length; i++)
+        Container(
+          padding: const EdgeInsets.all(10),
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: MotionForgeColors.bgBase,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: MotionForgeColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Item 0${i + 1}',
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: MotionForgeColors.accent,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _LiveTextField(
+                fieldKey: Key('scene_feed_${i}_title'),
+                label: 'Título',
+                value: (feedItems[i]['title'] as String?) ?? '',
+                onChanged: (v) => updateFeedItem(i, 'title', v),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _LiveTextField(
+                      fieldKey: Key('scene_feed_${i}_sub'),
+                      label: 'Subtítulo',
+                      value: (feedItems[i]['sub'] as String?) ?? '',
+                      onChanged: (v) => updateFeedItem(i, 'sub', v),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _LiveTextField(
+                      fieldKey: Key('scene_feed_${i}_value'),
+                      label: 'Valor',
+                      value: (feedItems[i]['value'] as String?) ?? '',
+                      mono: true,
+                      onChanged: (v) => updateFeedItem(i, 'value', v),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _buildAppFlowFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      _strField(
+        data,
+        'appName',
+        'Nome do app / conta',
+        fallback: 'Checking',
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'balanceLabel',
+              'Rótulo do saldo',
+              fallback: 'Balance',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'balanceValue',
+              'Saldo',
+              fallback: r'$2,879.60',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'actionTitle',
+              'Título da ação',
+              fallback: 'Add Funds',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'amountValue',
+              'Valor digitado',
+              fallback: r'$3,231.00',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      _strField(
+        data,
+        'sliderLabel',
+        'Texto do slider',
+        fallback: 'Slide to confirm',
+      ),
+      _strField(
+        data,
+        'successTitle',
+        'Título de sucesso',
+        fallback: 'Deposit successful',
+      ),
+      _strField(
+        data,
+        'successSub',
+        'Subtítulo de sucesso',
+        fallback: 'Added to Checking ***2344',
+      ),
+    ]);
+  }
+
+  List<Widget> _buildSaasTourFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'productName',
+              'Produto',
+              fallback: 'MindBridge',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'greeting',
+              'Saudação',
+              fallback: 'Hello, Workspace!',
+            ),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'kpi1Label',
+              'KPI 1 rótulo',
+              fallback: 'Spend MTD',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'kpi1Value',
+              'KPI 1 valor',
+              fallback: r'$94.76',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'kpi2Label',
+              'KPI 2 rótulo',
+              fallback: 'Requests',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'kpi2Value',
+              'KPI 2 valor',
+              fallback: '1.89M',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      _strField(
+        data,
+        'chartTitle',
+        'Título do gráfico',
+        fallback: 'Requests over time',
+      ),
+      _strField(
+        data,
+        'chatPrompt',
+        'Prompt do Copilot',
+        fallback: 'What is the latest latency spike?',
+        maxLines: 2,
+      ),
+      _strField(
+        data,
+        'chatReply',
+        'Resposta do Copilot',
+        fallback: 'P95 dropped 42% after edge caching.',
+        maxLines: 2,
+      ),
+      _strField(
+        data,
+        'cta',
+        'CTA final',
+        fallback: 'Explore Dashboard →',
+        mono: true,
+      ),
+    ]);
+  }
+
+  List<Widget> _buildKineticCubeFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: _strField(data, 'wordmark', 'Wordmark', fallback: 'FORGE'),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'monogram',
+              'Monograma',
+              fallback: 'F',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+      _strField(
+        data,
+        'subtitle',
+        'Subtítulo',
+        fallback: 'KINETIC\nSYSTEMS',
+        maxLines: 2,
+      ),
+      _strField(
+        data,
+        'editorialCopy',
+        'Texto editorial',
+        fallback:
+            'A MODULAR MOTION LANGUAGE BUILT FOR HIGH-CONTRAST 3D STORYTELLING.',
+        maxLines: 3,
+      ),
+      _strListField(
+        data,
+        'chips',
+        'Chips (1 por linha)',
+        fallback: const ['3D', 'GRID', 'SPRING'],
+        mono: true,
+      ),
+      _strField(data, 'cta', 'CTA final', fallback: 'MOTION FORGE', mono: true),
+    ]);
+  }
+
+  List<Widget> _buildIsoEdgeFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      _strField(
+        data,
+        'headline',
+        'Headline',
+        fallback: 'Build software that works at the edge',
+        maxLines: 2,
+      ),
+      _strField(
+        data,
+        'highlightWord',
+        'Palavra destacada',
+        fallback: 'edge',
+      ),
+      _strField(
+        data,
+        'manifesto',
+        'Manifesto',
+        fallback:
+            '75% of real-time data is created at the edge. Process it locally with zero cloud latency.',
+        maxLines: 3,
+      ),
+      _strListField(
+        data,
+        'layers',
+        'Camadas isométricas (1 por linha)',
+        fallback: const [
+          'Titanium Shell',
+          'Edge Engine',
+          'Sensor Array',
+          'Local Vault',
+        ],
+        maxLines: 4,
+      ),
+      _strField(
+        data,
+        'command',
+        'Comando do terminal',
+        fallback: r'$ edge-node start --mesh',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'output',
+        'Saída do terminal',
+        fallback: '✓ 4 peers synced · 0.8ms p99',
+        mono: true,
+      ),
+      Row(
+        children: [
+          Expanded(
+            child: _strField(
+              data,
+              'closing',
+              'Encerramento',
+              fallback: 'Think Local-First.',
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _strField(
+              data,
+              'cta',
+              'CTA final',
+              fallback: 'Deploy Now →',
+              mono: true,
+            ),
+          ),
+        ],
+      ),
+    ]);
+  }
+
+  List<Widget> _buildHalftoneReelFields(Map<String, dynamic> data) {
+    return _spacedFields([
+      _strField(
+        data,
+        'openingLabel',
+        'Abertura',
+        fallback: '01 // SINGULARITY',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'chapter1',
+        'Capítulo 1',
+        fallback: '02 // SIGNAL FIELD',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'chapter2',
+        'Capítulo 2',
+        fallback: '03 // ORBITAL MESH',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'chapter3',
+        'Capítulo 3',
+        fallback: '04 // PROTOCOL',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'browserUrl',
+        'URL do navegador',
+        fallback: 'http://mesh.local/v1',
+        mono: true,
+      ),
+      _strField(
+        data,
+        'closingLabel',
+        'Encerramento',
+        fallback: 'THE NEXT LAYER.',
+        mono: true,
+      ),
+      _strField(data, 'cta', 'CTA final', fallback: 'MOTION FORGE', mono: true),
+    ]);
   }
 
   List<Widget> _buildCustomFields(Map<String, dynamic> data) {

@@ -8,11 +8,18 @@ import '../forge_grid.dart';
 import '../forge_palettes.dart';
 import '../forge_scene_document.dart';
 import '../forge_sfx_synth.dart';
+import 'app_flow_template.dart';
 import 'benchmark_template.dart';
+import 'bento_hub_template.dart';
+import 'brand_anchor_template.dart';
 import 'bug_hunt_template.dart';
 import 'commit_template.dart';
 import 'custom_scene_renderer.dart';
 import 'deploy_template.dart';
+import 'halftone_reel_template.dart';
+import 'iso_edge_template.dart';
+import 'kinetic_cube_template.dart';
+import 'saas_tour_template.dart';
 import 'stack_compare_template.dart';
 
 /// Render quality mode for preview drafts vs final production exports.
@@ -115,6 +122,83 @@ abstract final class ForgeTemplateRegistry {
       defaultTextures: DeployTemplate.defaultTextures,
       paint: DeployTemplate.paint,
       buildSfxEvents: DeployTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'brand-anchor',
+      name: 'Brand Anchor Reel',
+      description:
+          'Logo travado no centro com cortes rítmicos e morph final para hero minimalista.',
+      defaultPalette: BrandAnchorTemplate.defaultPalette,
+      defaultDurationSec: BrandAnchorTemplate.defaultDuration,
+      defaultTextures: BrandAnchorTemplate.defaultTextures,
+      paint: BrandAnchorTemplate.paint,
+      buildSfxEvents: BrandAnchorTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'bento-hub',
+      name: 'Bento Hub Expand',
+      description:
+          'Grade Bento modular com expansão Hero Morph, gráfico de linha com tooltip e isometria.',
+      defaultPalette: BentoHubTemplate.defaultPalette,
+      defaultDurationSec: BentoHubTemplate.defaultDuration,
+      defaultTextures: BentoHubTemplate.defaultTextures,
+      paint: BentoHubTemplate.paint,
+      buildSfxEvents: BentoHubTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'app-flow',
+      name: 'App Flow Triptych',
+      description:
+          'Tríptico de telas mobile em 3D com digitação no keypad, slide-to-confirm e sucesso.',
+      defaultPalette: AppFlowTemplate.defaultPalette,
+      defaultDurationSec: AppFlowTemplate.defaultDuration,
+      defaultTextures: AppFlowTemplate.defaultTextures,
+      paint: AppFlowTemplate.paint,
+      buildSfxEvents: AppFlowTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'saas-tour',
+      name: 'SaaS Macro Tour',
+      description:
+          'Câmera 2.5D/3D em estúdio percorrendo dashboard SaaS com KPIs, gráficos e AI chat.',
+      defaultPalette: SaasTourTemplate.defaultPalette,
+      defaultDurationSec: SaasTourTemplate.defaultDuration,
+      defaultTextures: SaasTourTemplate.defaultTextures,
+      paint: SaasTourTemplate.paint,
+      buildSfxEvents: SaasTourTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'kinetic-cube',
+      name: 'Kinetic Cube 3D',
+      description:
+          'Pôster duotone brutalista com halftone, text scramble e giro de cubo 3D em perspectiva.',
+      defaultPalette: KineticCubeTemplate.defaultPalette,
+      defaultDurationSec: KineticCubeTemplate.defaultDuration,
+      defaultTextures: KineticCubeTemplate.defaultTextures,
+      paint: KineticCubeTemplate.paint,
+      buildSfxEvents: KineticCubeTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'iso-edge',
+      name: 'Iso-Edge 3D',
+      description:
+          'Arquitetura dark tech com esfera halftone 3D, vista explodida isométrica e terminal.',
+      defaultPalette: IsoEdgeTemplate.defaultPalette,
+      defaultDurationSec: IsoEdgeTemplate.defaultDuration,
+      defaultTextures: IsoEdgeTemplate.defaultTextures,
+      paint: IsoEdgeTemplate.paint,
+      buildSfxEvents: IsoEdgeTemplate.buildSfxEvents,
+    ),
+    ForgeTemplateSpec(
+      id: 'halftone-reel',
+      name: 'Halftone 1-Bit Reel',
+      description:
+          'Narrativa rítmica 1-bit dot-matrix com inversão de polaridade, hélice 3D e circuito PCB.',
+      defaultPalette: HalftoneReelTemplate.defaultPalette,
+      defaultDurationSec: HalftoneReelTemplate.defaultDuration,
+      defaultTextures: HalftoneReelTemplate.defaultTextures,
+      paint: HalftoneReelTemplate.paint,
+      buildSfxEvents: HalftoneReelTemplate.buildSfxEvents,
     ),
     const ForgeTemplateSpec(
       id: 'custom',

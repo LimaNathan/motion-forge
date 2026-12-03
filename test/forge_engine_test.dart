@@ -76,6 +76,31 @@ void main() {
       expect(resolved.accent, const Color(0xFF22D3EE));
     });
 
+    test('resolves all 4 new palettes in ForgePalettes.byId and ForgeThemeConfig.presets', () {
+      const newPalettes = ['acido', 'fogo-editorial', 'estudio-claro', 'monocromo'];
+      expect(ForgePalettes.all.keys, containsAll(newPalettes));
+      expect(ForgeThemeConfig.presets.keys, containsAll(newPalettes));
+
+      for (final id in newPalettes) {
+        final palette = ForgePalettes.byId(id);
+        final preset = ForgeThemeConfig.presets[id]!;
+        expect(palette.id, id);
+        expect(preset.id, id);
+        expect(palette.bg, parseHexColor(preset.background, const Color(0xFF000000)));
+        expect(palette.fg, parseHexColor(preset.foreground, const Color(0xFF000000)));
+        expect(palette.accent, parseHexColor(preset.accent, const Color(0xFF000000)));
+        expect(palette.error, parseHexColor(preset.error, const Color(0xFF000000)));
+
+        final theme = const ForgeThemeConfig().applyPalettePreset(id);
+        final fromTheme = ForgePalette.fromThemeConfig(theme);
+        expect(fromTheme.id, id);
+        expect(fromTheme.bg, palette.bg);
+        expect(fromTheme.fg, palette.fg);
+        expect(fromTheme.accent, palette.accent);
+        expect(fromTheme.error, palette.error);
+      }
+    });
+
     test('ForgeGrid computes proportional Reels safe margins and columns', () {
       final finalGrid = ForgeGrid.fromSize(
         ForgeFormat.vertical.baseSize,
@@ -505,6 +530,192 @@ void main() {
       expect(fullFilter, contains('[1:a][avoice][amusic]amix=inputs=3:duration=first:dropout_transition=0[amix]'));
       expect(fullFilter, contains('loudnorm=I=-14.0:TP=-1.5:LRA=11[aout]'));
       expect(sfxVoiceMusic, containsAllInOrder(['-map', '0:v:0', '-map', '[aout]']));
+    });
+  });
+
+  group('New Native Templates & Custom Blocks', () {
+    const newTemplates = [
+      'brand-anchor',
+      'bento-hub',
+      'app-flow',
+      'saas-tour',
+      'kinetic-cube',
+      'iso-edge',
+      'halftone-reel',
+    ];
+
+    test('registers all 7 new templates, resolves defaults, and builds non-empty SFX events', () {
+      for (final id in newTemplates) {
+        final spec = ForgeTemplateRegistry.byId(id);
+        expect(spec, isNotNull, reason: 'Missing ForgeTemplateRegistry entry for $id');
+        expect(spec!.id, id);
+        expect(ForgeTemplateRegistry.resolve(id).id, id);
+
+        final doc = ForgeSceneDocument.forTemplate(id);
+        expect(doc.template, id);
+        expect(doc.palette, spec.defaultPalette);
+        expect(doc.duration, spec.defaultDurationSec);
+        expect(doc.data, isNotEmpty);
+        expect(ForgeSceneDocument.fromJsonString(doc.toJsonString()), doc);
+
+        final sfxEvents = ForgeFrameRenderer.buildSfxEvents(doc);
+        expect(sfxEvents, isNotEmpty, reason: 'Expected non-empty SFX events for $id');
+      }
+    });
+
+    test('paints all 7 new templates cleanly across vertical, horizontal, and square formats', () async {
+      final exporter = const ForgeVideoExporter();
+
+      for (final format in ForgeFormat.values) {
+        for (final id in newTemplates) {
+          final scene = ForgeSceneDocument.forTemplate(id, format: format.id);
+          final spec = ForgeTemplateRegistry.resolve(id);
+          final theme = const ForgeThemeConfig()
+              .applyPalettePreset(spec.defaultPalette)
+              .copyWith(format: format.id);
+          final duration = ForgeFrameRenderer.resolveDurationSec(scene);
+          final timestamps = [0.25, duration * 0.5, duration * 0.9];
+
+          for (final t in timestamps) {
+            final image = await exporter.renderFrameImage(
+              timeSec: t,
+              scene: scene,
+              theme: theme,
+              mode: ForgeRenderMode.draft,
+            );
+            try {
+              expect(
+                image.width,
+                format.draftSize.width.round(),
+                reason: '$id (${format.id}, t=$t) width mismatch',
+              );
+              expect(
+                image.height,
+                format.draftSize.height.round(),
+                reason: '$id (${format.id}, t=$t) height mismatch',
+              );
+            } finally {
+              image.dispose();
+            }
+          }
+        }
+      }
+    });
+
+    test('paints new custom block kinds via CustomSceneRenderer cleanly', () async {
+      const customBlocksScene = ForgeSceneDocument(
+        template: 'custom',
+        palette: 'estudio-claro',
+        format: 'vertical',
+        duration: 5.0,
+        blocks: [
+          ForgeSceneBlock(
+            start: 0.0,
+            end: 5.0,
+            kind: 'line-chart',
+            payload: {
+              'col': 0,
+              'colSpan': 6,
+              'yFrac': 0.05,
+              'values': [18, 32, 27, 49, 64],
+              'labels': ['W1', 'W2', 'W3', 'W4', 'W5'],
+              'highlightIndex': 4,
+              'tooltipValue': '64ms',
+              'tooltipBadge': '-32%',
+              'tooltipSub': 'p95 latency',
+            },
+          ),
+          ForgeSceneBlock(
+            start: 0.0,
+            end: 5.0,
+            kind: 'donut',
+            payload: {
+              'col': 0,
+              'colSpan': 3,
+              'yFrac': 0.36,
+              'centerValue': '99.4%',
+              'centerLabel': 'UPTIME',
+              'slices': [
+                {'label': 'Edge', 'value': 60, 'color': '#6C63FF'},
+                {'label': 'Core', 'value': 25},
+                {'label': 'Cache', 'value': 15},
+              ],
+            },
+          ),
+          ForgeSceneBlock(
+            start: 0.0,
+            end: 5.0,
+            kind: 'halftone-sphere',
+            payload: {
+              'col': 3,
+              'colSpan': 3,
+              'yFrac': 0.36,
+              'tiltX': 0.3,
+              'speed': 1.1,
+            },
+          ),
+          ForgeSceneBlock(
+            start: 0.0,
+            end: 5.0,
+            kind: 'iso-stack',
+            payload: {
+              'col': 0,
+              'colSpan': 6,
+              'yFrac': 0.62,
+              'layers': ['API', 'Queue', 'Worker', 'Store'],
+              'wireframe': false,
+            },
+          ),
+          ForgeSceneBlock(
+            start: 0.0,
+            end: 5.0,
+            kind: 'glass-card',
+            payload: {
+              'col': 0,
+              'colSpan': 6,
+              'yFrac': 0.84,
+              'title': 'THROUGHPUT',
+              'value': '1.89M',
+              'subtitle': '+18% this week',
+            },
+          ),
+        ],
+      );
+
+      for (final format in ForgeFormat.values) {
+        final scopedScene = ForgeSceneDocument(
+          template: customBlocksScene.template,
+          palette: customBlocksScene.palette,
+          format: format.id,
+          duration: customBlocksScene.duration,
+          blocks: customBlocksScene.blocks,
+        );
+        final size = format.draftSize;
+        final grid = ForgeGrid.fromSize(size, format);
+        final palette = ForgePalettes.byId('estudio-claro');
+
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder);
+        CustomSceneRenderer.paint(
+          canvas,
+          size,
+          grid,
+          palette,
+          scopedScene,
+          2.5,
+        );
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(size.width.round(), size.height.round());
+        try {
+          expect(image.width, size.width.round());
+          expect(image.height, size.height.round());
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          expect(bytes, isNotNull);
+        } finally {
+          image.dispose();
+          picture.dispose();
+        }
+      }
     });
   });
 }

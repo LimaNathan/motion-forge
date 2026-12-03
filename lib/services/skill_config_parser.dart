@@ -46,6 +46,10 @@ class ForgeThemeConfig {
     'ambar',
     'papel-tecnico',
     'ciano',
+    'acido',
+    'fogo-editorial',
+    'estudio-claro',
+    'monocromo',
   ];
 
   static const List<String> supportedTemplates = [
@@ -129,6 +133,38 @@ class ForgeThemeConfig {
       background: '#06121A',
       foreground: '#E6F6FF',
       accent: '#22D3EE',
+      error: '#FF4D4D',
+    ),
+    'acido': ForgePalettePreset(
+      id: 'acido',
+      label: 'Ácido Brutal',
+      background: '#5DFF7A',
+      foreground: '#061409',
+      accent: '#061409',
+      error: '#D92D20',
+    ),
+    'fogo-editorial': ForgePalettePreset(
+      id: 'fogo-editorial',
+      label: 'Fogo Editorial',
+      background: '#2D0501',
+      foreground: '#FFF6F0',
+      accent: '#F46B2A',
+      error: '#FF4D4D',
+    ),
+    'estudio-claro': ForgePalettePreset(
+      id: 'estudio-claro',
+      label: 'Estúdio Claro',
+      background: '#D8DBE2',
+      foreground: '#111217',
+      accent: '#6C63FF',
+      error: '#E53935',
+    ),
+    'monocromo': ForgePalettePreset(
+      id: 'monocromo',
+      label: 'Monocromo 1-Bit',
+      background: '#050507',
+      foreground: '#FFFFFF',
+      accent: '#00FF90',
       error: '#FF4D4D',
     ),
   };

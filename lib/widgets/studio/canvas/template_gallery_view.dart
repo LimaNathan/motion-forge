@@ -33,6 +33,13 @@ class TemplateGalleryView extends StatelessWidget {
     'bug-hunt',
     'stack-compare',
     'deploy',
+    'brand-anchor',
+    'bento-hub',
+    'app-flow',
+    'saas-tour',
+    'kinetic-cube',
+    'iso-edge',
+    'halftone-reel',
   ];
 
   static const Map<String, double> _previewTimestamps = {
@@ -41,6 +48,13 @@ class TemplateGalleryView extends StatelessWidget {
     'bug-hunt': 2.6,
     'stack-compare': 6.0,
     'deploy': 7.8,
+    'brand-anchor': 8.5,
+    'bento-hub': 1.8,
+    'app-flow': 8.6,
+    'saas-tour': 4.2,
+    'kinetic-cube': 5.6,
+    'iso-edge': 7.8,
+    'halftone-reel': 6.4,
   };
 
   @override

@@ -5,23 +5,26 @@ description: Skill oficial do Motion Forge 100% Flutter Nativo para criar, confi
 
 # Motion Forge — Skill Oficial (Flutter Nativo)
 
-Guia de produção para agentes de CLI operarem o **Motion Forge** em arquitetura **100% Flutter Desktop Nativo** — sem escrever HTML, CSS ou JavaScript, sem subir servidores locais e sem depender de navegador.
+Guia de produção para agentes de CLI operarem o **Motion Forge** em arquitetura **100% Flutter Desktop Nativo (Dart + Canvas)** — sem escrever HTML, CSS ou JavaScript, sem Remotion, sem subir servidores locais e sem depender de navegador.
+
+O motor nativo combina animação 2D (`MOLA + MÁSCARA + GRADE`) com **perspectiva 3D/2.5D (`Matrix4`), cubos 3D giratórios, esferas halftone rotativas, pilhas isométricas explodidas, iluminação gobo solar, HUDs em glassmorphism e gráficos de dados interativos**.
 
 Compatível com **Claude Code**, **Antigravity**, **OpenAI Codex** e **Gemini CLI**.
 
 ---
 
-## 1. Identidade Visual (`MOLA + MÁSCARA + GRADE`)
+## 1. Identidade Visual (`MOLA + MÁSCARA + GRADE` + 3D/2.5D Nativo)
 
 - **Pilares:**
   - **MOLA:** elementos, contadores e barras assentam com física analítica determinística (`springStiffness`, `springDamping`).
   - **MÁSCARA:** chamadas e blocos de texto entram recortados por máscara retangular direcional (`maskReveal`).
-  - **GRADE:** layout modular responsivo com margens de segurança (*safe zones*) para Reels/Shorts, horizontal e quadrado.
+  - **GRADE:** layout modular responsivo com margens de segurança (*safe zones*) para Reels/Shorts (`9:16`), horizontal (`16:9`) e quadrado (`1:1`).
+  - **3D/2.5D NATIVO:** planos inclinados em `Matrix4`, rotações de cubo 3D, esferas 1-bit em perspectiva, pilhas isométricas explodidas, iluminação gobo solar e cartões glassmorphism renderizados diretamente no Canvas Flutter.
 - **Tipografia oficial:**
   - Títulos e chamadas: `Space Grotesk` ou `Sora` (`headingFont`).
   - Código, tags, métricas e terminais: `JetBrains Mono` (`monoFont`).
   - Caso precise baixar/instalar fontes localmente no workspace, use `skill/scripts/instalar-fontes.ps1`.
-- **4 Paletas oficiais:**
+- **8 Paletas oficiais:**
 
 | ID | Nome | Fundo (`background`) | Texto (`foreground`) | Destaque (`accent`) | Erro (`error`) |
 |---|---|---|---|---|---|
@@ -29,38 +32,69 @@ Compatível com **Claude Code**, **Antigravity**, **OpenAI Codex** e **Gemini CL
 | `ambar` | Âmbar | `#120D06` | `#F5E6CC` | `#FFB020` | `#FF4D4D` |
 | `papel-tecnico` | Papel Técnico | `#F3F1EA` | `#141414` | `#FF5B1F` | `#D92D20` |
 | `ciano` | Ciano | `#06121A` | `#E6F6FF` | `#22D3EE` | `#FF4D4D` |
+| `acido` | Ácido Brutal | `#5DFF7A` | `#061409` | `#061409` | `#D92D20` |
+| `fogo-editorial` | Fogo Editorial | `#2D0501` | `#FFF6F0` | `#F46B2A` | `#FF4D4D` |
+| `estudio-claro` | Estúdio Claro | `#D8DBE2` | `#111217` | `#6C63FF` | `#E53935` |
+| `monocromo` | Monocromo 1-Bit | `#050507` | `#FFFFFF` | `#00FF90` | `#FF4D4D` |
 
-- **5 Texturas técnicas:** `dotGrid`, `scanlines`, `filmNoise`, `crtVignette`, `gridPulse` (sem glow difuso nem vidro fosco).
+- **5 Texturas de tema:** `dotGrid`, `scanlines`, `filmNoise`, `crtVignette`, `gridPulse` (além de iluminação gobo solar e cartões glassmorphism disponíveis nativamente no motor 3D/visual).
 - **4 SFX mecânicos sintetizados:** `key-click`, `terminal-beep`, `relay-tick`, `glitch-burst`.
 - **Regras de composição:**
-  - Texto dentro da grade, alinhado à esquerda (exceto métricas gigantes de impacto).
+  - Texto dentro da grade, alinhado à esquerda (exceto métricas gigantes de impacto e composições centradas de marca/3D).
   - Um efeito forte por vez em cada bloco narrativo.
   - Cada troca de bloco dispara um SFX curto mecânico (`relay-tick`, `terminal-beep`, `key-click` ou `glitch-burst`).
-  - Câmera quase fixa, usando no máximo um `snap-zoom` por bloco.
+  - Câmera controlada (`snap-zoom` ou órbita 2.5D/3D pontual por bloco).
 
 ---
 
-## 2. Catálogo de Efeitos, Transições e Câmera
+## 2. Catálogo de Efeitos, 3D/2.5D, Transições e Câmera
 
 Use os nomes exatos abaixo nos arquivos `motion-forge.scene.json`:
 
 - **Texto:** `maskReveal`, `charStagger`, `typewriter`, `scrambleDecode`, `trackingCollapse`, `strikeThrough`, `highlightSweep`, `caretBlink`.
-- **Dados & Métricas:** `odometer`, `barRace`, `deltaBadge`, `sparklineDraw`.
+- **Dados & Métricas:** `odometer`, `barRace`, `deltaBadge`, `sparklineDraw`, gráficos de linha com tooltip, rosca (`donut`), barras dot-matrix e cluster de bolhas.
 - **Código & Terminal:** `lineNumberGutter`, `diffLineIn`, `syntaxFade`, `cursorJump`, `foldCollapse`, `errorSquiggle`.
+- **3D/2.5D & Visuais Avançados (Canvas Nativo):** planos 2.5D com `Matrix4`, rotação de cubo 3D, esfera halftone rotativa, pilha isométrica explodida (`iso-stack`), iluminação gobo solar, HUDs/cartões glassmorphism (`glass-card`), moldura de dispositivo (`deviceFrame`) e cursor animado.
 - **Transições (7):** `scan-wipe`, `block-glitch`, `iris-square`, `shutter`, `terminal-clear`, `tab-switch`, `split-slide`.
 - **Câmera (5):** `snap-zoom`, `handheld-noise`, `split-view`, `focus-pull`, `pan-lock`.
 
 ---
 
-## 3. Os 5 Modelos Verticais (`1080×1920`, `12–14 s`)
+## 3. Matriz de Direção de Arte & Os 12 Modelos Nativos
 
-| Modelo | Duração | Paleta Base | Narrativa & Efeitos |
+### Matriz de Direção de Arte (Quando escolher cada template)
+
+| Objetivo / Estilo do Vídeo | Template Recomendado | Paleta Padrão |
+|---|---|---|
+| Marca, lançamento ou institucional rápido (ícone central fixo + cenas rítmicas) | `brand-anchor` | `monocromo` |
+| Mock / demo de App Mobile (fluxo de telas, digitação, confirmação) | `app-flow` | `estudio-claro` |
+| Mock / demo de SaaS, Dashboard Web ou Copilot AI (câmera 2.5D/3D + gráficos) | `saas-tour` | `estudio-claro` |
+| Showcase Fintech, Bento Grid, Design System ou suíte modular | `bento-hub` | `fogo-editorial` |
+| Impacto tipográfico, capa, stinger ou identidade brutalista 3D (duotone + cubo 3D — **adapte à marca, nunca copie temas literais de referência**) | `kinetic-cube` | `acido` |
+| DevTool, infraestrutura, edge computing ou hardware em camadas 3D isométricas | `iso-edge` | `fosforo` |
+| Narrativa conceitual/tech 1-bit dot-matrix rítmica com inversão de polaridade | `halftone-reel` | `monocromo` |
+| Benchmark de performance e otimização antes/depois | `benchmark` | `fosforo` |
+| Feature nova, PR ou sequência de passos/commits | `commit` | `papel-tecnico` |
+| Investigação de erro, debugging e correção em código | `bug-hunt` | `ambar` |
+| Comparação técnica entre duas stacks, bancos ou ferramentas | `stack-compare` | `ciano` |
+| Release, changelog, logs de pipeline e publicação | `deploy` | `fosforo` |
+
+### Os 12 Modelos Nativos e Chaves de `data`
+
+| Modelo | Duração | Paleta Base | Chaves de `data` & Narrativa |
 |---|---|---|---|
-| `benchmark` | `13s` | `fosforo` | Tag `[ 01 / PERFORMANCE ]` + comando com `typewriter` e `errorSquiggle` → `terminal-clear` → `diffLineIn` com `strikeThrough` e `lineNumberGutter` → `scan-wipe` → `odometer`, `barRace`, `deltaBadge` → CTA terminal. |
-| `commit` | `14s` | `papel-tecnico` | Hook à esquerda (`maskReveal`, `highlightSweep`) → `shutter` → 3 passos numerados (`trackingCollapse`, `typewriter`, `maskReveal`) alternados com `tab-switch` → resumo empilhado com `snap-zoom`. |
-| `bug-hunt` | `12s` | `ambar` | `ERROR` com `scrambleDecode` + `scanlines` → código em `syntaxFade` + `snap-zoom` + `focus-pull` + `errorSquiggle` → `block-glitch` → correção com `cursorJump` + `typewriter` → checklist + `deltaBadge` → fechamento. |
-| `stack-compare` | `13s` | `ciano` | `split-slide` → X vs Y (`charStagger`) → 4 critérios (`barRace`, `odometer`, `highlightSweep`) → foco no vencedor (`pan-lock`, `focus-pull`) → veredito (`maskReveal`) → CTA. |
-| `deploy` | `12s` | `fosforo` | Versão (`odometer`, `gridPulse`) → `iris-square` → changelog (`diffLineIn`) → `scan-wipe` → logs (`syntaxFade`) + barra 0→100% (`barRace`, `focus-pull`) → status final (`trackingCollapse`) → CTA. |
+| `benchmark` | `13s` | `fosforo` | `tag`, `command`, `errorLabel`, `diffTitle`, `diffMinus` (`string[]`), `diffPlus` (`string[]`), `beforeMs`, `afterMs`, `deltaLabel`, `bars` (`[{"label","value","valueText"}]`), `cta`. Terminal + erro p99 → diff → odometer + barRace → CTA. |
+| `commit` | `14s` | `papel-tecnico` | `tag`, `title`, `steps` (`[{"num","command","desc"}]`), `summaryTitle`. Hook com `maskReveal`/`highlightSweep` → `shutter` → 3 passos numerados → resumo. |
+| `bug-hunt` | `12s` | `ambar` | `tag`, `headline`, `codeLines` (`string[]`), `focusLine` (`int`), `bugBadge`, `fixedLine`, `testsBadge`, `closing`. `ERROR` com `scrambleDecode` → código com `focus-pull` + `errorSquiggle` → `block-glitch` → fix + badges. |
+| `stack-compare` | `13s` | `ciano` | `tag`, `leftName`, `rightName`, `winner` (`"left"` \| `"right"`), `criteria` (`[{"label","a","b","unit"}]`), `recommendation`, `cta`. `split-slide` → A vs B → 4 critérios → `pan-lock` no vencedor. |
+| `deploy` | `12s` | `fosforo` | `tag`, `versionMajor` (`int`), `versionMinor` (`int`), `changelog` (`string[]`), `deployLogs` (`string[]`), `status`, `cta`. Versão (`odometer`) → changelog → logs + barra 0→100% → status final. |
+| `brand-anchor` | `10s` | `monocromo` | `brand`, `monogram`, `tagline`, `url`, `headline`, `steps`, `verbs`, `cta`. Ícone/monograma central ancorado com cenas rítmicas de marca e lançamento. |
+| `bento-hub` | `13s` | `fogo-editorial` | `brand`, `headline`, `kpiValue`, `kpiDelta`, `tooltipValue`, `tooltipBadge`, `tooltipSub`, `feedItems` (`[{"title","sub","value"}]`), `cta`. Bento grid editorial com iluminação gobo, KPIs, tooltip flutuante e feed. |
+| `app-flow` | `12s` | `estudio-claro` | `appName`, `balanceLabel`, `balanceValue`, `actionTitle`, `amountValue`, `sliderLabel`, `successTitle`, `successSub`. Fluxo interativo em device frame mobile: saldo, ação, digitação/slider e confirmação. |
+| `saas-tour` | `15s` | `estudio-claro` | `productName`, `greeting`, `kpi1Label`, `kpi1Value`, `kpi2Label`, `kpi2Value`, `chartTitle`, `chatPrompt`, `chatReply`, `cta`. Tour 2.5D/3D em dashboard SaaS com KPIs, gráficos (linha/rosca/bolhas) e streaming Copilot AI. |
+| `kinetic-cube` | `9s` | `acido` | `wordmark`, `monogram`, `subtitle`, `editorialCopy`, `chips`, `cta`. Tipografia brutalista duotone + cubo 3D rotativo (`paintCubeTurn3D`) — adapte sempre à marca do projeto. |
+| `iso-edge` | `14s` | `fosforo` | `headline`, `highlightWord`, `manifesto`, `layers`, `command`, `output`, `closing`, `cta`. Pilha 3D isométrica explodida (`drawIsometricExplodedStack`) + manifesto + terminal edge. |
+| `halftone-reel` | `14s` | `monocromo` | `openingLabel`, `chapter1`, `chapter2`, `chapter3`, `browserUrl`, `closingLabel`, `cta`. Narrativa 1-bit dot-matrix com esfera halftone 3D, capítulos rítmicos e inversão de polaridade. |
 
 ---
 
@@ -72,7 +106,7 @@ O agente cria e edita vídeos manipulando **4 arquivos** na raiz do projeto (ou 
 
 Você pode operar em dois modos:
 
-#### Modo A — Customizando um dos 5 modelos oficiais (`template` + `data`)
+#### Modo A — Customizando um dos 12 modelos oficiais (`template` + `data`)
 
 ```json
 {
@@ -105,78 +139,79 @@ Você pode operar em dois modos:
 
 #### Modo B — Cena livre declarativa (`template: "custom"` + `blocks[]`)
 
-Quando nenhum dos 5 modelos atender ao roteiro, defina `template: "custom"` e componha blocos sequenciais usando os efeitos, transições, câmeras e SFX do catálogo:
+Quando nenhum dos 12 modelos atender ao roteiro, defina `"template": "custom"` e componha blocos temporais em `blocks[]` seguindo o schema oficial `ForgeSceneBlock`:
+
+- **Campos de cada bloco em `blocks[]`:**
+  - `start` (`double`, seg) e `end` (`double`, seg) — janela temporal do bloco.
+  - `kind` (`string`) — tipo do bloco: `tag`, `title`, `terminal`, `diff`, `code`, `metric`, `bars`, `cta`, `badge`, `line-chart`, `donut`, `halftone-sphere`, `iso-stack`, `glass-card`.
+  - `effect` (`string?`) — efeito textual/entrada (ex.: `maskReveal`, `charStagger`, `typewriter`, `scrambleDecode`, `trackingCollapse`, `highlightSweep`).
+  - `transition` (`string?`) — transição aplicada ao bloco (`scan-wipe`, `block-glitch`, `iris-square`, `shutter`, `terminal-clear`, `tab-switch`, `split-slide`).
+  - `camera` (`string?`) — movimento de câmera (`snap-zoom`, `handheld-noise`, `pan-lock`, `focus-pull`, `split-view`).
+  - `sfx` (`string?`) — SFX disparado no início do bloco (`key-click`, `terminal-beep`, `relay-tick`, `glitch-burst`).
+  - `payload` (`object`) — posicionamento na grade (`row`, `col`, `colSpan`, `yFrac`) e dados do `kind` (`label`, `text`, `title`, `command`, `output`, `minus`, `plus`, `lines`, `highlightLine`, `from`, `to`, `suffix`, `items`, `positive`, além de parâmetros específicos de gráficos, `halftone-sphere`, `iso-stack` e `glass-card`).
 
 ```json
 {
   "template": "custom",
+  "palette": "fosforo",
+  "format": "vertical",
   "duration": 10.0,
   "blocks": [
     {
-      "id": "hook",
       "start": 0.0,
       "end": 3.5,
-      "tag": "01 / DIAGNÓSTICO",
-      "camera": { "type": "snap-zoom", "startTime": 0.4, "fromScale": 1.0, "toScale": 1.06 },
-      "transitionOut": { "type": "scan-wipe", "duration": 0.3, "axis": "x" },
-      "sfx": [
-        { "time": 0.05, "type": "terminal-beep", "gain": 0.3 },
-        { "time": 3.2, "type": "relay-tick", "gain": 0.45 }
-      ],
-      "elements": [
-        {
-          "effect": "maskReveal",
-          "text": "Seu build caiu pela metade.",
-          "y": 0.24,
-          "fontSize": 68,
-          "start": 0.15,
-          "end": 1.1
-        },
-        {
-          "effect": "sparklineDraw",
-          "values": [12, 18, 22, 49, 64, 91],
-          "y": 0.48,
-          "start": 1.0,
-          "end": 2.6
-        }
-      ]
+      "kind": "tag",
+      "sfx": "terminal-beep",
+      "payload": {
+        "row": 1.0,
+        "label": "01 / DIAGNÓSTICO"
+      }
     },
     {
-      "id": "metric",
+      "start": 0.2,
+      "end": 3.5,
+      "kind": "title",
+      "effect": "maskReveal",
+      "camera": "snap-zoom",
+      "transition": "scan-wipe",
+      "payload": {
+        "row": 2.0,
+        "text": "Seu build caiu pela metade."
+      }
+    },
+    {
       "start": 3.5,
       "end": 10.0,
-      "tag": "02 / RESULTADO",
-      "sfx": [
-        { "time": 3.7, "type": "key-click", "gain": 0.28 }
-      ],
-      "elements": [
-        {
-          "effect": "odometer",
-          "from": 180,
-          "to": 42,
-          "suffix": "s",
-          "y": 0.28,
-          "fontSize": 140,
-          "start": 3.6,
-          "end": 5.4
-        },
-        {
-          "effect": "deltaBadge",
-          "text": "-76% BUILD",
-          "variant": "positive",
-          "crosshairs": true,
-          "y": 0.48,
-          "start": 5.1,
-          "end": 6.2
-        },
-        {
-          "effect": "typewriter",
-          "text": "> cache incremental ativado_",
-          "y": 0.82,
-          "start": 7.0,
-          "end": 9.2
-        }
-      ]
+      "kind": "metric",
+      "sfx": "relay-tick",
+      "payload": {
+        "row": 3.0,
+        "label": "TEMPO DE BUILD",
+        "from": 180,
+        "to": 42,
+        "suffix": "s"
+      }
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "kind": "badge",
+      "sfx": "key-click",
+      "payload": {
+        "row": 5.5,
+        "label": "-76% BUILD",
+        "positive": true
+      }
+    },
+    {
+      "start": 6.8,
+      "end": 10.0,
+      "kind": "cta",
+      "effect": "typewriter",
+      "payload": {
+        "row": 8.5,
+        "text": "> cache incremental ativado_"
+      }
     }
   ]
 }
@@ -254,7 +289,7 @@ Armazena objetivo do vídeo, público-alvo, texto da locução, marcações de t
 2. Crie ou atualize `motion-forge.theme.json` e `motion-forge.sound.json` conforme a paleta, texturas e mixagem (`-14 LUFS`, trilha com ducking abaixo da voz).
 
 ### Fase 2 — Composição da Cena & Áudio
-1. Crie ou edite `motion-forge.scene.json` escolhendo um dos 5 modelos (`benchmark`, `commit`, `bug-hunt`, `stack-compare`, `deploy`) com `data` customizado, ou `template: "custom"` com `blocks[]` declarativos.
+1. Crie ou edite `motion-forge.scene.json` escolhendo um dos 12 modelos (`benchmark`, `commit`, `bug-hunt`, `stack-compare`, `deploy`, `brand-anchor`, `bento-hub`, `app-flow`, `saas-tour`, `kinetic-cube`, `iso-edge`, `halftone-reel`) com `data` customizado, ou `template: "custom"` com `blocks[]` declarativos.
 2. Para locução:
    - Use o gerador de TTS integrado do estúdio Flutter (preferências controláveis via `update_voice` em `.motion-forge/commands.jsonl`), ou processe arquivos de voz em `assets/audio/` com os utilitários opcionais:
      - Extrair timestamps por palavra (`faster-whisper`):

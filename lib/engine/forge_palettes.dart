@@ -204,11 +204,59 @@ abstract final class ForgePalettes {
     grid: Color(0x1A22D3EE),
   );
 
+  static const ForgePalette acido = ForgePalette(
+    id: 'acido',
+    label: 'Ácido Brutal',
+    bg: Color(0xFF5DFF7A),
+    fg: Color(0xFF061409),
+    accent: Color(0xFF061409),
+    error: Color(0xFFD92D20),
+    muted: Color(0xFF21662E),
+    grid: Color(0x1A061409),
+  );
+
+  static const ForgePalette fogoEditorial = ForgePalette(
+    id: 'fogo-editorial',
+    label: 'Fogo Editorial',
+    bg: Color(0xFF2D0501),
+    fg: Color(0xFFFFF6F0),
+    accent: Color(0xFFF46B2A),
+    error: Color(0xFFFF4D4D),
+    muted: Color(0xFFA87B6C),
+    grid: Color(0x1AF46B2A),
+  );
+
+  static const ForgePalette estudioClaro = ForgePalette(
+    id: 'estudio-claro',
+    label: 'Estúdio Claro',
+    bg: Color(0xFFD8DBE2),
+    fg: Color(0xFF111217),
+    accent: Color(0xFF6C63FF),
+    error: Color(0xFFE53935),
+    muted: Color(0xFF5A5E6B),
+    grid: Color(0x17111217),
+  );
+
+  static const ForgePalette monocromo = ForgePalette(
+    id: 'monocromo',
+    label: 'Monocromo 1-Bit',
+    bg: Color(0xFF050507),
+    fg: Color(0xFFFFFFFF),
+    accent: Color(0xFF00FF90),
+    error: Color(0xFFFF4D4D),
+    muted: Color(0xFF88888F),
+    grid: Color(0x1A00FF90),
+  );
+
   static const Map<String, ForgePalette> all = {
     'fosforo': fosforo,
     'ambar': ambar,
     'papel-tecnico': papelTecnico,
     'ciano': ciano,
+    'acido': acido,
+    'fogo-editorial': fogoEditorial,
+    'estudio-claro': estudioClaro,
+    'monocromo': monocromo,
   };
 
   /// Returns the palette matching [id], defaulting to [fosforo].

@@ -26,6 +26,11 @@ class ForgeSceneBlock {
     'bars',
     'cta',
     'badge',
+    'line-chart',
+    'donut',
+    'halftone-sphere',
+    'iso-stack',
+    'glass-card',
   };
 
   final double start;
@@ -115,6 +120,13 @@ class ForgeSceneDocument {
     'bug-hunt',
     'stack-compare',
     'deploy',
+    'brand-anchor',
+    'bento-hub',
+    'app-flow',
+    'saas-tour',
+    'kinetic-cube',
+    'iso-edge',
+    'halftone-reel',
     'custom',
   };
 
@@ -316,6 +328,131 @@ class ForgeSceneDocument {
             ],
             'status': 'DEPLOYED',
             'cta': '> npm i motion-forge@2.0_',
+          },
+        );
+      case 'brand-anchor':
+        return ForgeSceneDocument(
+          template: 'brand-anchor',
+          palette: 'monocromo',
+          format: format,
+          duration: 10.0,
+          data: const {
+            'brand': 'coreAI',
+            'monogram': 'C',
+            'tagline': 'design beyond imagination',
+            'url': 'www.core.ai.io',
+            'headline': 'Turn every\nsignal into\naction.',
+            'steps': ['choose_template', 'setup_scene', 'generate_3d_object...'],
+            'verbs': ['Create', 'Animate', 'Run'],
+            'cta': 'Start free ->',
+          },
+        );
+      case 'bento-hub':
+        return ForgeSceneDocument(
+          template: 'bento-hub',
+          palette: 'fogo-editorial',
+          format: format,
+          duration: 13.0,
+          data: const {
+            'brand': 'AURA PAY',
+            'headline': 'Modern Tools\nfor Modern\nFinance',
+            'kpiValue': '\$2,463.48',
+            'kpiDelta': '↗ 1.34% this month',
+            'tooltipValue': '\$854.32',
+            'tooltipBadge': '↗ 1.32%',
+            'tooltipSub': 'for April 2026',
+            'feedItems': [
+              {'title': 'Cloud Cluster', 'sub': 'Today, 09:42', 'value': '-\$59.99'},
+              {'title': 'Stripe Payout', 'sub': 'Today, 08:15', 'value': '\$187.50'},
+              {'title': 'API Credits', 'sub': 'Jun 28, 10:22', 'value': '\$24.00'},
+            ],
+            'cta': 'Learn More →',
+          },
+        );
+      case 'app-flow':
+        return ForgeSceneDocument(
+          template: 'app-flow',
+          palette: 'estudio-claro',
+          format: format,
+          duration: 12.0,
+          data: const {
+            'appName': 'Checking',
+            'balanceLabel': 'Balance',
+            'balanceValue': '\$2,879.60',
+            'actionTitle': 'Add Funds',
+            'amountValue': '\$3,231.00',
+            'sliderLabel': 'Slide to confirm',
+            'successTitle': 'Deposit successful',
+            'successSub': 'Added to Checking ***2344',
+          },
+        );
+      case 'saas-tour':
+        return ForgeSceneDocument(
+          template: 'saas-tour',
+          palette: 'estudio-claro',
+          format: format,
+          duration: 15.0,
+          data: const {
+            'productName': 'MindBridge',
+            'greeting': 'Hello, Workspace!',
+            'kpi1Label': 'Spend MTD',
+            'kpi1Value': '\$94.76',
+            'kpi2Label': 'Requests',
+            'kpi2Value': '1.89M',
+            'chartTitle': 'Requests over time',
+            'chatPrompt': 'What is the latest latency spike?',
+            'chatReply': 'P95 dropped 42% after edge caching.',
+            'cta': 'Explore Dashboard →',
+          },
+        );
+      case 'kinetic-cube':
+        return ForgeSceneDocument(
+          template: 'kinetic-cube',
+          palette: 'acido',
+          format: format,
+          duration: 9.0,
+          data: const {
+            'wordmark': 'FORGE',
+            'monogram': 'F',
+            'subtitle': 'KINETIC\nSYSTEMS',
+            'editorialCopy':
+                'A MODULAR MOTION LANGUAGE BUILT FOR HIGH-CONTRAST 3D STORYTELLING.',
+            'chips': ['3D', 'GRID', 'SPRING'],
+            'cta': 'MOTION FORGE',
+          },
+        );
+      case 'iso-edge':
+        return ForgeSceneDocument(
+          template: 'iso-edge',
+          palette: 'fosforo',
+          format: format,
+          duration: 14.0,
+          data: const {
+            'headline': 'Build software that works at the edge',
+            'highlightWord': 'edge',
+            'manifesto':
+                '75% of real-time data is created at the edge. Process it locally with zero cloud latency.',
+            'layers': ['Titanium Shell', 'Edge Engine', 'Sensor Array', 'Local Vault'],
+            'command': r'$ edge-node start --mesh',
+            'output': '✓ 4 peers synced · 0.8ms p99',
+            'closing': 'Think Local-First.',
+            'cta': 'Deploy Now →',
+          },
+        );
+      case 'halftone-reel':
+        return ForgeSceneDocument(
+          template: 'halftone-reel',
+          palette: 'monocromo',
+          format: format,
+          duration: 14.0,
+          data: const {
+            'openingLabel': '01 // SINGULARITY',
+            'chapter1': '02 // SIGNAL FIELD',
+            'chapter2': '03 // ORBITAL MESH',
+            'chapter3': '04 // PROTOCOL',
+            'browserUrl': 'http://mesh.local/v1',
+            'closingLabel': 'THE NEXT LAYER.',
+            'cta': 'MOTION FORGE',
           },
         );
       case 'custom':

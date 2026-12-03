@@ -78,6 +78,7 @@ class ProjectWatcherService {
     'assets',
     'node_modules',
     'build',
+    'references',
   };
 
   static const Set<String> _videoExtensions = {'.mp4', '.mov', '.webm'};
