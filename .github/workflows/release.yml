@@ -127,13 +127,66 @@ jobs:
           Write-Host "Artefato gerado: $zipPath"
           Write-Host "Checksum: $hash  $zipFileName"
 
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        run: |
+          $buildName = '${{ steps.meta.outputs.build_name }}'
+          $changelogPath = 'CHANGELOG.md'
+          $notesPath = 'dist/RELEASE_NOTES.md'
+          $hasNotes = 'false'
+          $bodyPath = ''
+
+          if (Test-Path $changelogPath) {
+            $content = [System.IO.File]::ReadAllText((Resolve-Path $changelogPath).Path, [System.Text.Encoding]::UTF8)
+            $lines = $content -split "\r?\n"
+            $escapedVersion = [regex]::Escape($buildName)
+            $startPattern = "^##\s+\[?v?$escapedVersion\]?(\s|$)"
+            $nextHeadingPattern = '^##\s+'
+
+            $capturing = $false
+            $captured = [System.Collections.Generic.List[string]]::new()
+
+            foreach ($line in $lines) {
+              if (-not $capturing) {
+                if ($line -match $startPattern) {
+                  $capturing = $true
+                }
+              } else {
+                if ($line -match $nextHeadingPattern) {
+                  break
+                }
+                $captured.Add($line)
+              }
+            }
+
+            $body = ($captured -join "`n").Trim()
+            if (-not [string]::IsNullOrWhiteSpace($body)) {
+              if (-not (Test-Path 'dist')) {
+                New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
+              }
+              $fullNotesPath = Join-Path (Get-Location).Path $notesPath
+              [System.IO.File]::WriteAllText($fullNotesPath, $body, [System.Text.UTF8Encoding]::new($false))
+              $hasNotes = 'true'
+              $bodyPath = $notesPath
+              Write-Host "Release notes extraídas para $notesPath ($($body.Length) caracteres)."
+            } else {
+              Write-Host "Seção para versão '$buildName' não encontrada ou vazia em CHANGELOG.md."
+            }
+          } else {
+            Write-Host "CHANGELOG.md não encontrado; usando release notes automáticas."
+          }
+
+          "has_notes=$hasNotes" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "body_path=$bodyPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Motion Forge ${{ steps.meta.outputs.tag }}
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
-          generate_release_notes: true
+          body_path: ${{ steps.notes.outputs.body_path }}
+          generate_release_notes: ${{ steps.notes.outputs.has_notes != 'true' }}
           files: |
             dist/motion-forge-${{ steps.meta.outputs.tag }}-windows-x64.zip
             dist/SHA256SUMS.txt
